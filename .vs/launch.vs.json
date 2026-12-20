@@ -1,0 +1,13 @@
+{
+  "version": "0.2.1",
+  "defaults": {},
+  "configurations": [
+    {
+      "exe": "${cmake.GAME_PATH}",
+      "name": "zFoods_TCoM.dll",
+      "project": "CMakeLists.txt",
+      "projectTarget": "zFoods_TCoM.dll",
+      "type": "dll"
+    }
+  ]
+}

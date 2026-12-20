@@ -1,0 +1,9 @@
+#include <Union/Hook.h>
+#include <ZenGin/zGothicAPI.h>
+
+#define GOTHIC_NAMESPACE @GothicNamespace@
+HOOKSPACE(@GothicNamespace@, GetGameVersion() == Engine_@PlatformSuffix@);
+#include "@IppFile@"
+#undef GOTHIC_NAMESPACE
+
+HOOKSPACE(Global, true);

@@ -1,0 +1,71 @@
+{
+	"version": 5,
+	"include": [
+		"CMakeUserConfigPresets.json"
+	],
+	"configurePresets": [
+		{
+			"name": "windows",
+			"hidden": true,
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/out/build/${presetName}",
+			"condition": {
+				"type": "equals",
+				"lhs": "${hostSystemName}",
+				"rhs": "Windows"
+			},
+			"cacheVariables": {
+				"CMAKE_C_COMPILER": "cl.exe",
+				"CMAKE_CXX_COMPILER": "cl.exe"
+			}
+		},
+		{
+			"name": "msvc-wine",
+			"hidden": true,
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/out/build/${presetName}",
+			"condition": {
+				"type": "equals",
+				"lhs": "${hostSystemName}",
+				"rhs": "Linux"
+			},
+			"cacheVariables": {
+				"CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/msvc-wine-x86.cmake",
+				"CMAKE_EXPORT_COMPILE_COMMANDS": true
+			}
+		},
+		{
+			"name": "x86",
+			"hidden": true,
+			"architecture": {
+				"value": "x86",
+				"strategy": "external"
+			},
+			"vendor": {
+				"jetbrains.com/clion": {
+					"toolchain": "Visual Studio x86"
+				}
+			}
+		},
+		{
+			"name": "debug",
+			"hidden": true,
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+		},
+		{
+			"name": "release",
+			"hidden": true,
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+		},
+		{ "name": "G2A-Debug", "inherits": [ "windows", "x86", "debug", "config" ] },
+		{ "name": "G2A-Release", "inherits": [ "windows", "x86", "release", "config" ] },
+		{ "name": "G2A-Debug-msvc-wine", "inherits": [ "msvc-wine", "x86", "debug", "msvc-wine-config" ] },
+		{ "name": "G2A-Release-msvc-wine", "inherits": [ "msvc-wine", "x86", "release", "msvc-wine-config" ] }
+	],
+	"buildPresets": [
+		{ "name": "G2A-Debug", "configurePreset": "G2A-Debug" },
+		{ "name": "G2A-Release", "configurePreset": "G2A-Release" },
+		{ "name": "G2A-Debug-msvc-wine", "configurePreset": "G2A-Debug-msvc-wine" },
+		{ "name": "G2A-Release-msvc-wine", "configurePreset": "G2A-Release-msvc-wine" }
+	]
+}

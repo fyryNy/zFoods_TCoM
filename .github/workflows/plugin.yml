@@ -1,0 +1,68 @@
+name: "Build Plugin"
+
+on:
+  push:
+    tags:
+      - '*'
+
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Plugin version"
+        required: true
+        type: string
+
+      create_release:
+        description: "Create release"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  plugin:
+    runs-on: windows-latest
+    env:
+      PROJECT_VERSION: ${{ inputs.version || github.ref_name }}
+      PLUGIN_PATH: out/build/G2A-Release/vdf/zFoods_TCoM.vdf
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Set up MSVC
+        uses: ./.github/actions/msvc-dev-cmd
+        with:
+          arch: x86
+
+      - name: Configure plugin
+        run: cmake --preset G2A-Release "-DPROJECT_VERSION=$env:PROJECT_VERSION"
+
+      - name: Compile plugin
+        run: cmake --build --preset G2A-Release
+
+      - name: Check plugin package
+        run: |
+          if (!(Test-Path -LiteralPath $env:PLUGIN_PATH -PathType Leaf)) {
+            throw "Missing plugin package: $env:PLUGIN_PATH"
+          }
+
+      - name: Upload plugin as artifact
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.create_release }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugin-${{ env.PROJECT_VERSION }}
+          path: ${{ env.PLUGIN_PATH }}
+
+      - name: Release Plugin
+        if: ${{ github.event_name == 'push' || inputs.create_release }}
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.PROJECT_VERSION }}
+          body_path: CHANGELOG.md
+          files: ${{ env.PLUGIN_PATH }}
